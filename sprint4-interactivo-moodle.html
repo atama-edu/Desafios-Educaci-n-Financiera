@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint 4: Lo que queremos armar — Hablemos De...</title>
+  <style>
+    :root {
+      --bg: #182315;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --accent: #4f772d;
+      --accent-dark: #38571f;
+      --ok: #2d6a4f;
+      --ok-bg: #e9f5ef;
+      --warn-bg: #fdf3e7;
+      --soft: #f5f7f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .story-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 680px;
+      background: var(--card);
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .story-progress {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 12px 14px 8px;
+    }
+    .seg { height: 4px; background: #e4e7eb; border-radius: 999px; }
+    .seg.active { background: var(--accent); }
+
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid #eef1f4;
+    }
+
+    .story-body {
+      flex: 1;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .screen { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.25s ease; }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-icon { font-size: 3rem; text-align: center; }
+    h1 { font-size: 1.48rem; line-height: 1.2; color: var(--text); }
+    h2 { font-size: 1.18rem; line-height: 1.25; color: var(--text); }
+    p { font-size: 0.93rem; line-height: 1.48; color: var(--muted); }
+
+    .pill {
+      display: inline-block;
+      align-self: flex-start;
+      background: #ebf2e4;
+      color: var(--accent-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      text-align: left;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; text-align: center; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-option { background: var(--soft); color: var(--text); border: 1.5px solid #e4e7eb; }
+    .btn-option:hover { border-color: var(--accent); background: #f3f7ef; }
+
+    .feedback {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.45;
+      border-left: 4px solid var(--accent);
+      background: var(--warn-bg);
+      color: var(--text);
+    }
+    .feedback.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .feedback.show { display: block; }
+
+    .info-box {
+      background: #f3f7ef;
+      border: 1.5px solid #c6d8b3;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.86rem;
+      color: #263d14;
+    }
+
+    .steps-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--soft);
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--accent-dark);
+    }
+
+    .tool-card {
+      background: #2b4218;
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tool-card h3 { font-size: 0.98rem; color: #f4d35e; text-align: center; letter-spacing: 0.03em; }
+    .field-row { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 12px; font-size: 0.82rem; }
+    .field-row label { display: block; font-weight: 700; margin-bottom: 4px; color: #e8f0e1; }
+    .field-row input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .story-footer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid #eef1f4;
+      display: flex;
+      gap: 8px;
+    }
+    .btn-nav { flex: 1; border: none; border-radius: 12px; padding: 11px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .btn-back { background: var(--soft); color: var(--muted); max-width: 100px; }
+    .btn-next { background: var(--text); color: #fff; }
+    .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <main class="story-shell">
+    <div class="story-progress">
+      <div class="seg active"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+
+    <div class="story-header">
+      <span>Hablemos De... · Sprint 4</span>
+      <span id="stepLabel">1 / 7</span>
+    </div>
+
+    <div class="story-body">
+      <!-- Pantalla 1 -->
+      <section class="screen active" data-step="0">
+        <div class="hero-icon">🧭🌱</div>
+        <span class="pill">Proyecto de vida · 4–5 min</span>
+        <h1>¿Qué necesitás hoy para llegar a lo que te imaginás?</h1>
+        <p>Pensar en el futuro no es tener todo decidido a los 17: es reconocer con qué contás hoy y dar un primer paso concreto.</p>
+        <button class="btn btn-primary" onclick="goStep(1)">Empezar (4 min)</button>
+      </section>
+
+      <!-- Pantalla 2 -->
+      <section class="screen" data-step="1">
+        <span class="pill">Termómetro rápido</span>
+        <h2>¿Qué proyecto te entusiasma más en los próximos 6 a 12 meses?</h2>
+        <button class="btn btn-option" onclick="showFeedback('fb2', 'ok', '¡Buenísimo! Sea individual o con tu curso, todo proyecto arranca mirando tus recursos reales.')">A) Un proyecto del curso (feria, colecta, viaje o campera).</button>
+        <button class="btn btn-option" onclick="showFeedback('fb2', 'ok', '¡Buenísimo! Sea individual o con tu curso, todo proyecto arranca mirando tus recursos reales.')">B) Aprender un oficio o pensar qué estudiar al terminar.</button>
+        <button class="btn btn-option" onclick="showFeedback('fb2', 'ok', '¡Buenísimo! Sea individual o con tu curso, todo proyecto arranca mirando tus recursos reales.')">C) Empezar un mini-emprendimiento o trabajar en mi localidad.</button>
+        <div class="feedback" id="fb2"></div>
+      </section>
+
+      <!-- Pantalla 3 -->
+      <section class="screen" data-step="2">
+        <span class="pill">Escena 1 · El valor del trabajo</span>
+        <h2>Más que dinero: construir camino</h2>
+        <div class="info-box">
+          <strong>💡 Para pensar:</strong> El trabajo no es solo una fuente de recursos; también es aprender un saber, armar red y darle forma a tu proyecto personal o colectivo.
+        </div>
+        <p>Si pensás en cómo sumar herramientas hoy para lo que viene:</p>
+        <button class="btn btn-option" onclick="showFeedback('fb3', 'warn', 'Nadie nace sabiendo todo. Empezar por algo chico —un oficio, una ayuda o un curso— te da experiencia real.')">Espero a estar listo/a del todo</button>
+        <button class="btn btn-option" onclick="showFeedback('fb3', 'ok', '¡Esa es la actitud! Tu tiempo, tus habilidades y tu curiosidad ya son un punto de partida valioso.')">Valoro lo que ya sé y busco sumar experiencia</button>
+        <div class="feedback" id="fb3"></div>
+      </section>
+
+      <!-- Pantalla 4 -->
+      <section class="screen" data-step="3">
+        <span class="pill">Escena 2 · Cooperativismo escolar</span>
+        <h2>Administrar lo común entre todos</h2>
+        <div class="info-box">
+          <strong>🤝 Caso del curso:</strong> Organizan una feria o rifa para juntar fondos. Hay que decidir quién lleva las cuentas y en qué se usa lo recaudado.
+        </div>
+        <button class="btn btn-option" onclick="showFeedback('fb4', 'warn', 'Cuando una sola persona carga con todo sin cuentas claras, aparecen malentendidos y desgaste en el grupo.')">Que lo maneje uno solo y después cuente</button>
+        <button class="btn btn-option" onclick="showFeedback('fb4', 'ok', '¡Así funciona la economía social! Roles claros, registro abierto y decisiones compartidas fortalecen al grupo.')">Roles claros, registro transparente y acuerdos</button>
+        <div class="feedback" id="fb4"></div>
+      </section>
+
+      <!-- Pantalla 5 -->
+      <section class="screen" data-step="4">
+        <span class="pill">Escena 3 · Impacto local y ambiental</span>
+        <h2>¿Qué huella deja lo que armamos?</h2>
+        <div class="info-box">
+          <strong>🌱 Decisión de compra:</strong> Para un evento del curso, tienen que elegir insumos y proveedores.
+        </div>
+        <button class="btn btn-option" onclick="showFeedback('fb5', 'warn', 'Mirar solo el precio inmediato a veces oculta mayor desperdicio o pérdida de oportunidades para tu propia comunidad.')">Elijo lo más barato sin mirar nada más</button>
+        <button class="btn btn-option" onclick="showFeedback('fb5', 'ok', 'Excelente criterio. Elegir opciones locales y con menor impacto ambiental también es cuidar el futuro de tu entorno.')">Evalúo opciones locales y de menor impacto</button>
+        <div class="feedback" id="fb5"></div>
+      </section>
+
+      <!-- Pantalla 6 -->
+      <section class="screen" data-step="5">
+        <span class="pill">El respiro · 30 seg</span>
+        <h2>Un paso real vale más que un plan perfecto</h2>
+        <div class="steps-row">
+          <span>1 Meta</span>
+          <span>→</span>
+          <span>1 Recurso</span>
+          <span>→</span>
+          <span>1 Primer paso</span>
+        </div>
+        <p>"No tenés que resolver los próximos diez años hoy. Con elegir una meta cercana, reconocer qué ya tenés (tu tiempo, un saber o tu grupo) y definir un paso concreto esta semana, ya empezaste a armar tu camino."</p>
+        <button class="btn btn-primary" onclick="goStep(6)">Armar mi hoja de ruta</button>
+      </section>
+
+      <!-- Pantalla 7 -->
+      <section class="screen" data-step="6">
+        <div class="tool-card">
+          <h3>🧭 MI HOJA DE RUTA</h3>
+          <div class="field-row">
+            <label>1 meta para los próximos 6–12 meses:</label>
+            <input type="text" placeholder="Ej: terminar un curso, viaje del curso, oficio...">
+          </div>
+          <div class="field-row">
+            <label>1 recurso que ya tengo (tiempo, saber, red):</label>
+            <input type="text" placeholder="Ej: mis amigos, una compu, ganas de aprender...">
+          </div>
+          <div class="field-row">
+            <label>1 próximo paso concreto esta semana:</label>
+            <input type="text" placeholder="Ej: preguntar en..., hablar con..., anotarme en...">
+          </div>
+        </div>
+        <p style="text-align:center; font-size:0.83rem;">🎉 ¡Completaste los 4 Sprints de <strong>Hablemos De...</strong>! Sacale captura a tu hoja de ruta.</p>
+        <button class="btn btn-primary" onclick="goStep(0)">Volver a empezar</button>
+      </section>
+    </div>
+
+    <div class="story-footer">
+      <button class="btn-nav btn-back" id="prevBtn" onclick="prevStep()">Atrás</button>
+      <button class="btn-nav btn-next" id="nextBtn" onclick="nextStep()">Siguiente</button>
+    </div>
+  </main>
+
+  <script>
+    let current = 0;
+    const total = 7;
+    function updateUI() {
+      document.querySelectorAll('.screen').forEach((el, idx) => el.classList.toggle('active', idx === current));
+      document.querySelectorAll('.seg').forEach((el, idx) => el.classList.toggle('active', idx <= current));
+      document.getElementById('stepLabel').textContent = (current + 1) + ' / ' + total;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').textContent = current === total - 1 ? 'Fin' : 'Siguiente';
+      document.getElementById('nextBtn').disabled = current === total - 1;
+    }
+    function goStep(step) { current = Math.max(0, Math.min(total - 1, step)); updateUI(); }
+    function nextStep() { if (current < total - 1) goStep(current + 1); }
+    function prevStep() { if (current > 0) goStep(current - 1); }
+    function showFeedback(id, type, message) {
+      const box = document.getElementById(id);
+      box.className = 'feedback show ' + (type === 'ok' ? 'ok' : '');
+      box.textContent = message;
+    }
+    updateUI();
+  </script>
+</body>
+</html>
